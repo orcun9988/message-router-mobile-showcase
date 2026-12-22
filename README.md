@@ -43,17 +43,26 @@ flowchart LR
 
 ## Included code
 
-Only two dependency-free examples are included:
+A small set of representative excerpts is included:
 
-- `showcase/routing_rule.dart` - immutable rule model and pure matching logic
-- `showcase/delivery_gateway.dart` - interface boundary with the production transport intentionally omitted
+| File | What it shows |
+|---|---|
+| `showcase/routing_rule.dart` | Immutable rule model and pure matching logic |
+| `showcase/delivery_gateway.dart` | Interface boundary, with the production transport intentionally omitted |
+| `showcase/ios/RetryingSender.swift` | Delivery from the iOS automation entry point: bounded timeout, retry with backoff across candidate endpoints, and a privacy-safe failure reason reported for diagnosis |
+| `showcase/backend/dns_pin.php` | DNS pinning for outbound API calls, so a stalling resolver cannot push a delivery past the client's timeout |
+| `showcase/backend/outbound_send.php` | One outbound delivery call with a fixed time budget and a single retry that can never duplicate a message |
 
-These files are representative, not a drop-in copy of the commercial application.
+These files are representative, not a drop-in copy of the commercial application. They do not form a runnable app or a deployable backend: endpoints, authentication, payload schema, quota checks, storage and the calling code are left out.
+
+### An engineering note: "failed" forwards that were actually delivered
+
+Production logs showed occasional forwards recorded as failed although the message had arrived. The hosting provider's DNS resolver stalled intermittently, each stall added seconds to an outbound call, and the mobile client timed out before the backend finished. Two changes addressed it: the backend now pins resolved addresses and keeps its worst case below the client's timeout (`dns_pin.php`, `outbound_send.php`), and the client retries transient network failures and reports why a forward failed (`RetryingSender.swift`).
 
 ## Security and privacy
 
 - No API keys, tokens, webhook URLs, domains, phone numbers or personal identifiers
-- No backend, billing, licence or store-receipt implementation
+- No deployable backend: only two isolated helper excerpts, without endpoints, authentication, storage, billing, licence or store-receipt code
 - No production bundle identifiers or signing material
 - No AI-agent configuration, transcripts or private development notes
 - New repository history; no commits were copied from the private source repository
